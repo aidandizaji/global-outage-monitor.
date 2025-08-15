@@ -1,0 +1,15 @@
+# Dockerfile.api
+FROM python:3.11-slim
+
+RUN pip install --no-cache-dir --upgrade pip
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy API code and static files
+COPY api.py ./api.py
+COPY static ./static
+
+EXPOSE 8080
+CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8080"]

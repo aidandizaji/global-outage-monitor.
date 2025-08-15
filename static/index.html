@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Live Region Health</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; padding: 24px; }
+      h1 { margin: 0 0 12px; }
+      table { border-collapse: collapse; margin-top: 12px; min-width: 420px; }
+      th, td { border: 1px solid #e0e0e0; padding: 8px 12px; text-align: left; }
+      th { background: #f7f7f7; }
+      .bad { color: #b00020; font-weight: 600; }
+      .ok  { color: #1b5e20; font-weight: 600; }
+      small { color: #666; }
+    </style>
+  </head>
+  <body>
+    <h1>Live Region Health <small>(last <span id="win">30</span>s)</small></h1>
+    <table>
+      <thead><tr><th>Region</th><th>OK</th><th>ERR</th><th>Uptime %</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="4">Loading…</td></tr></tbody>
+    </table>
+
+    <script>
+      async function refresh() {
+        const res = await fetch('/v1/health/current');
+        const data = await res.json();
+        document.getElementById('win').textContent = data.window_sec;
+        const rows = document.getElementById('rows');
+        rows.innerHTML = '';
+        for (const r of data.regions) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${r.region}</td>
+            <td>${r.ok}</td>
+            <td>${r.err}</td>
+            <td class="${r.uptime_pct < 95 ? 'bad' : 'ok'}">${r.uptime_pct.toFixed(2)}</td>`;
+          rows.appendChild(tr);
+        }
+        if (data.regions.length === 0) {
+          rows.innerHTML = '<tr><td colspan="4">No data yet</td></tr>';
+        }
+      }
+      refresh();
+      setInterval(refresh, 1500);
+    </script>
+  </body>
+</html>
